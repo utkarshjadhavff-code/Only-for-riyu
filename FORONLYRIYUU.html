@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Hello, World!</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+      <h1 class="title">Hello World!</h1>
+      <p id="currentTime"></p>
+      <script src="script.js"></script>
+  </body>
+</html<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise for Riyuu! ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Startup Popup Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 10, 25, 0.88);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            transition: opacity 0.5s ease;
+        }
+
+        .modal-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px 25px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(255, 75, 110, 0.4);
+            max-width: 90%;
+            width: 380px;
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 20px rgba(255, 75, 110, 0.4); transform: scale(0.98); }
+            100% { box-shadow: 0 0 40px rgba(255, 75, 110, 0.8); transform: scale(1.02); }
+        }
+
+        .modal-box h2 {
+            color: #ff2a5f;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .modal-box button, .btn-next {
+            background: linear-gradient(45deg, #ff2a5f, #ff758c);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 42, 95, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .modal-box button:hover, .btn-next:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 42, 95, 0.5);
+        }
+
+        /* Main Container Card */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            max-width: 550px;
+            width: 100%;
+            border-radius: 28px;
+            padding: 30px 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            display: none;
+            min-height: 440px;
+        }
+
+        .step-tracker {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #ff2a5f;
+            background: #ffe6eb;
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .step-content {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2.step-title {
+            color: #222;
+            font-size: 1.35rem;
+            margin-bottom: 15px;
+        }
+
+        /* Quiz Buttons */
+        .quiz-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #fff;
+            border: 2px solid #ff758c;
+            border-radius: 15px;
+            color: #ff2a5f;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .quiz-btn:hover {
+            background: #ff758c;
+            color: white;
+        }
+
+        /* Love Meter */
+        .meter-bar {
+            width: 100%;
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 2px solid #ff2a5f;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff758c, #ff2a5f);
+            transition: width 0.2s ease;
+        }
+
+        /* Catch Game */
+        .game-box {
+            width: 100%;
+            height: 180px;
+            background: #fff0f3;
+            border: 2px dashed #ff758c;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .moving-heart {
+            position: absolute;
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* Scratch Card */
+        .scratch-box {
+            background: #ffd1dc;
+            color: #ff2a5f;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 30px;
+            border-radius: 15px;
+            cursor: pointer;
+            border: 2px dashed #ff2a5f;
+            margin: 15px 0;
+        }
+
+        /* Memory Cards Game */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .mem-card {
+            background: #ffe6eb;
+            color: transparent;
+            font-size: 2rem;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid #ff758c;
+        }
+
+        .mem-card.flipped {
+            background: #fff;
+            color: #ff2a5f;
+        }
+
+        /* Key Input */
+        .input-box {
+            padding: 12px;
+            width: 80%;
+            border: 2px solid #ff758c;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1rem;
+            outline: none;
+            margin: 10px 0;
+        }
+
+        /* Final Letter Display */
+        .letter-container {
+            background: #fff0f3;
+            border: 2px dashed #ff758c;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: left;
+            margin-top: 15px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .letter-content {
+            color: #333;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+
+        .signature {
+            margin-top: 15px;
+            text-align: right;
+            font-size: 1.1rem;
+            color: #ff2a5f;
+            font-weight: bold;
+        }
+
+        /* Step 11 Hashtag Glow Styling */
+        .hashtag-text {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #ff2a5f, #ff758c, #ff416c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 30px 0 15px 0;
+            animation: textGlow 1.5s infinite alternate;
+        }
+
+        @keyframes textGlow {
+            0% { filter: drop-shadow(0 0 5px rgba(255, 42, 95, 0.4)); transform: scale(1); }
+            100% { filter: drop-shadow(0 0 18px rgba(255, 42, 95, 0.8)); transform: scale(1.05); }
+        }
+
+        /* Tap Heart Particle */
+        .click-heart {
+            position: absolute;
+            pointer-events: none;
+            animation: floatAndFade 1s linear forwards;
+            font-size: 20px;
+        }
+
+        @keyframes floatAndFade {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1.5); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Startup Popup -->
+    <div class="modal-overlay" id="popupModal">
+        <div class="modal-box">
+            <h2>Made by Ukku for his baby RIYUU ❤️</h2>
+            <button onclick="startSurprise()">Start Challenge! ✨</button>
+        </div>
+    </div>
+
+    <!-- Main Container Card -->
+    <div class="card" id="mainCard">
+        <div class="step-tracker" id="stepTracker">Step 1 of 11</div>
+
+        <!-- STEP 1: Quiz -->
+        <div class="step-content active" id="step1">
+            <h2 class="step-title">Level 1: Security Check 🔒<br>Who is Ukku's favorite person?</h2>
+            <button class="quiz-btn" onclick="wrongAnswer('quizError1')">Someone else</button>
+            <button class="quiz-btn" onclick="nextStep(2)">RIYUU (My Baby 💕)</button>
+            <button class="quiz-btn" onclick="wrongAnswer('quizError1')">A random girl</button>
+            <p id="quizError1" style="color: red; font-size: 0.85rem; margin-top: 10px; display: none;">Wrong answer! Choose again 😉</p>
+        </div>
+
+        <!-- STEP 2: Dedicated Creator Step -->
+        <div class="step-content" id="step2">
+            <h2 class="step-title">Level 2: Special Stamp 💌</h2>
+            <p style="font-size: 1.2rem; font-weight: bold; color: #ff2a5f; margin: 25px 0;">
+                "Made by Ukku for his riyu" ✨
+            </p>
+            <p style="color: #666; font-size: 0.9rem;">Created with all my heart just for you, baby!</p>
+            <button class="btn-next" onclick="nextStep(3)">Continue 💕</button>
+        </div>
+
+        <!-- STEP 3: Timeline Memory -->
+        <div class="step-content" id="step3">
+            <h2 class="step-title">Level 3: Our Journey 🏫✨</h2>
+            <p style="color: #555; line-height: 1.6; margin: 15px 0;">
+                Did you remember? We have been together since <b>10th standard</b>! <br><br>
+                Through every standard, class, and memory... Ukku is right here next to you!
+            </p>
+            <button class="btn-next" onclick="nextStep(4)">Awww, Next Level! 💖</button>
+        </div>
+
+        <!-- STEP 4: Memory Match Mini-Game -->
+        <div class="step-content" id="step4">
+            <h2 class="step-title">Level 4: Matching Hearts 🧩</h2>
+            <p style="color: #666; font-size: 0.85rem;">Find the two matching heart emojis!</p>
+            <div class="card-grid">
+                <div class="mem-card" id="m1" onclick="flipMem(1, '❤️')">?</div>
+                <div class="mem-card" id="m2" onclick="flipMem(2, '💖')">?</div>
+                <div class="mem-card" id="m3" onclick="flipMem(3, '❤️')">?</div>
+                <div class="mem-card" id="m4" onclick="flipMem(4, '💖')">?</div>
+            </div>
+        </div>
+
+        <!-- STEP 5: Love Meter -->
+        <div class="step-content" id="step5">
+            <h2 class="step-title">Level 5: Charge The Love! 🔋</h2>
+            <p style="color: #666; font-size: 0.9rem;">Keep tapping the button to fill Ukku's love meter to 100%!</p>
+            <div class="meter-bar">
+                <div class="meter-fill" id="meterFill"></div>
+            </div>
+            <p style="font-weight: bold; color: #ff2a5f;" id="meterPercent">0%</p>
+            <button class="btn-next" style="font-size: 1.8rem; padding: 10px 25px;" onclick="chargeLove()">💖 TAP!</button>
+        </div>
+
+        <!-- STEP 6: Scratch Card -->
+        <div class="step-content" id="step6">
+            <h2 class="step-title">Level 6: Scratch To Reveal 🎁</h2>
+            <p style="color: #666; font-size: 0.85rem;">Tap the scratch card below to unlock a secret message!</p>
+            <div class="scratch-box" id="scratchBox" onclick="scratchReveal()">
+                Tap to Scratch ✨
+            </div>
+            <button class="btn-next" id="scratchNext" style="display: none;" onclick="nextStep(7)">Next Level 🚀</button>
+        </div>
+
+        <!-- STEP 7: Catch Game -->
+        <div class="step-content" id="step7">
+            <h2 class="step-title">Level 7: Catch The Flying Heart 🎯</h2>
+            <p style="color: #666; font-size: 0.85rem;">Tap the moving heart inside the box!</p>
+            <div class="game-box" id="gameBox">
+                <div class="moving-heart" id="movingHeart" onclick="catchHeart()">💖</div>
+            </div>
+        </div>
+
+        <!-- STEP 8: Promise Quiz -->
+        <div class="step-content" id="step8">
+            <h2 class="step-title">Level 8: Important Question 🥺</h2>
+            <p style="color: #555; margin-bottom: 15px;">Will you stay with Ukku forever and never leave him?</p>
+            <button class="quiz-btn" onclick="nextStep(9)">Yes, Forever Kayam! ❤️</button>
+            <button class="quiz-btn" onclick="wrongAnswer('quizError2')">No</button>
+            <p id="quizError2" style="color: red; font-size: 0.85rem; margin-top: 10px; display: none;">Hey! "No" is not an option! Choose Yes 😉</p>
+        </div>
+
+        <!-- STEP 9: Secret Code Key -->
+        <div class="step-content" id="step9">
+            <h2 class="step-title">Level 9: Unlock The Lock 🔑</h2>
+            <p style="color: #666; font-size: 0.85rem;">Type the magic word: <b>RIYUU</b></p>
+            <input type="text" class="input-box" id="passCode" placeholder="Enter name here...">
+            <br>
+            <button class="btn-next" onclick="checkPasscode()">Unlock Note 🔓</button>
+            <p id="passError" style="color: red; font-size: 0.85rem; margin-top: 10px; display: none;">Type RIYUU to open!</p>
+        </div>
+
+        <!-- STEP 10: Final Expanded Letter Reveal -->
+        <div class="step-content" id="step10">
+            <h2 class="step-title" style="color: #ff2a5f;">Happy Girlfriend Day, Riyuu! 🎉</h2>
+            <div class="letter-container">
+                <div class="letter-content" id="typedText"></div>
+                <div class="signature">Forever Yours,<br>Ukku 💖</div>
+            </div>
+            <button class="btn-next" id="finalNextBtn" style="display: none;" onclick="goToHashtag()">One Last Thing... ✨</button>
+        </div>
+
+        <!-- STEP 11: Ultimate #RISHFOREVER -->
+        <div class="step-content" id="step11">
+            <h2 class="step-title" style="color: #ff2a5f;">Our Eternal Bond 💞</h2>
+            <div class="hashtag-text">#RISHFOREVER</div>
+            <p style="color: #555; font-size: 1.1rem; line-height: 1.6;">
+                Ukku ❤️ Riyuu<br>
+                Together Today, Tomorrow & Forever!
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const messageText = `Hi pillu,
+Yaar he banvai ky efforts gelet karn he ky template naiye swatha banvlai karn template vaprun ky faida naiye pillu efforts te efforts yet.
+Yaar madla 1 mahina ly vait gela g pillu tuzya bager tava samjl yaar mi je future bagitlai tyat tuc main yes g yaar.
+Tu naslis life made tr nay g mi te achive kru shknar pillu.
+Tu yaar ata khup main role zhales Mazya life cha.
+Kutre sodun ny jaic kadhi bhandaic gharat pn lagn karaic dogani samjl k.
+Ani bhandlis n bgh ata kutree.
+Ani sorry pillu tula khup hurt kelai pn ata jevda hoil tevda pillu ny krnar hurt.
+Ha tras denar pn radvnar ny pillu.
+Baki mammoth hoiles kutre figure jara kr maintain.
+Ny kelis tri ky ny gubgubi Changli distes ani dudu pn jast yenar😁.
+Baki Happy Girlfriend day pilluuuuuuu,bayko,baby,bacchu everything my World....
+Lovee uhhhhh forever nd ever....`;
+
+        let currentStep = 1;
+        let lovePower = 0;
+        let flippedCards = [];
+        let matchedCount = 0;
+
+        function startSurprise() {
+            document.getElementById('popupModal').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('popupModal').style.display = 'none';
+                document.getElementById('mainCard').style.display = 'block';
+            }, 500);
+        }
+
+        function wrongAnswer(id) {
+            document.getElementById(id).style.display = 'block';
+        }
+
+        function nextStep(stepNum) {
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            currentStep = stepNum;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            document.getElementById('stepTracker').innerText = `Step ${currentStep} of 11`;
+
+            if (stepNum === 7) {
+                moveHeartRandomly();
+            }
+        }
+
+        // Matching Card Logic (Step 4)
+        function flipMem(id, val) {
+            const card = document.getElementById(`m${id}`);
+            if (card.classList.contains('flipped') || flippedCards.length === 2) return;
+
+            card.innerText = val;
+            card.classList.add('flipped');
+            flippedCards.push({ id, val });
+
+            if (flippedCards.length === 2) {
+                if (flippedCards[0].val === flippedCards[1].val) {
+                    matchedCount++;
+                    flippedCards = [];
+                    if (matchedCount === 2) {
+                        setTimeout(() => nextStep(5), 600);
+                    }
+                } else {
+                    setTimeout(() => {
+                        document.getElementById(`m${flippedCards[0].id}`).classList.remove('flipped');
+                        document.getElementById(`m${flippedCards[1].id}`).classList.remove('flipped');
+                        document.getElementById(`m${flippedCards[0].id}`).innerText = '?';
+                        document.getElementById(`m${flippedCards[1].id}`).innerText = '?';
+                        flippedCards = [];
+                    }, 800);
+                }
+            }
+        }
+
+        // Charge Love Logic (Step 5)
+        function chargeLove() {
+            if (lovePower < 100) {
+                lovePower += 20;
+                document.getElementById('meterFill').style.width = lovePower + '%';
+                document.getElementById('meterPercent').innerText = lovePower + '%';
+            }
+            if (lovePower >= 100) {
+                setTimeout(() => nextStep(6), 400);
+            }
+        }
+
+        // Scratch Card Logic (Step 6)
+        function scratchReveal() {
+            const box = document.getElementById('scratchBox');
+            box.innerText = "You are Ukku's World! 🌎❤️";
+            box.style.background = "#fff";
+            document.getElementById('scratchNext').style.display = "inline-block";
+        }
+
+        // Catch Game Logic (Step 7)
+        function moveHeartRandomly() {
+            const heart = document.getElementById('movingHeart');
+            const box = document.getElementById('gameBox');
+            const maxX = box.clientWidth - 50;
+            const maxY = box.clientHeight - 50;
+
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+
+            heart.style.left = randomX + 'px';
+            heart.style.top = randomY + 'px';
+        }
+
+        function catchHeart() {
+            confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
+            nextStep(8);
+        }
+
+        // Passcode Logic (Step 9)
+        function checkPasscode() {
+            const val = document.getElementById('passCode').value.trim().toUpperCase();
+            if (val === 'RIYUU') {
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+                nextStep(10);
+                startTypewriter();
+            } else {
+                document.getElementById('passError').style.display = 'block';
+            }
+        }
+
+        // Typewriter Effect (Step 10)
+        function startTypewriter() {
+            let index = 0;
+            const typedTextElement = document.getElementById('typedText');
+            
+            function typeWriter() {
+                if (index < messageText.length) {
+                    typedTextElement.innerHTML += messageText.charAt(index);
+                    index++;
+                    setTimeout(typeWriter, 30);
+                } else {
+                    document.getElementById('finalNextBtn').style.display = 'inline-block';
+                }
+            }
+            typeWriter();
+        }
+
+        // Final Step 11 Hashtag Action
+        function goToHashtag() {
+            nextStep(11);
+            confetti({ particleCount: 200, spread: 100, origin: { y: 0.5 } });
+        }
+
+        // Floating Tap Hearts
+        document.addEventListener('click', function(e) {
+            const heart = document.createElement('div');
+            heart.className = 'click-heart';
+            heart.innerHTML = ['❤️', '💖', '✨', '💕'][Math.floor(Math.random() * 4)];
+            heart.style.left = e.clientX - 10 + 'px';
+            heart.style.top = e.clientY - 10 + 'px';
+            document.body.appendChild(heart);
+
+            setTimeout(() => { heart.remove(); }, 1000);
+        });
+    </script>
+</body>
+</html>
